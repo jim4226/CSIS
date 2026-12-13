@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSIS — 9 cycles of self-critique against a self-improving agent system</title>
-<meta name="description" content="Coordinator-led multi-agent system built in public alongside 9 cycles of red-team → fix → regression-test. 246 tests passing, 99 findings, 0 open.">
+<meta name="description" content="Coordinator-led multi-agent system built in public alongside 9 cycles of red-team → fix → regression-test. 286 tests, 99 findings, 0 open.">
 <meta property="og:title" content="CSIS — 9 cycles of self-critique against a self-improving agent system">
-<meta property="og:description" content="Coordinator-led multi-agent system built in public alongside 9 cycles of red-team → fix → regression-test. 246 tests passing, 99 findings, 0 open.">
+<meta property="og:description" content="Coordinator-led multi-agent system built in public alongside 9 cycles of red-team → fix → regression-test. 286 tests, 99 findings, 0 open.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jim4226.github.io/CSIS/">
 <meta name="twitter:card" content="summary_large_image">
@@ -602,7 +602,7 @@
 
     <div class="badges">
       <span class="badge phase">phase 0 · runnable</span>
-      <span class="badge tests">246 tests passing</span>
+      <span class="badge tests">286 tests</span>
       <span class="badge cycles">9 critique cycles</span>
       <span class="badge findings">99 findings · 0 open</span>
       <span class="badge license">MIT</span>
@@ -815,7 +815,7 @@ result = grader.evaluate([
 <span class="cmd">cd</span> CSIS
 <span class="cmd">pip install</span> pydantic pytest
 
-<span class="comment"># Run the test suite (246 passing, 4 skipped)</span>
+<span class="comment"># Run the test suite (286 tests; 4 POSIX-only skip on Windows)</span>
 <span class="cmd">python -m pytest</span> tests/ -v
 
 <span class="comment"># One full 8-step iteration end-to-end, mock backend</span>
@@ -855,7 +855,7 @@ result = grader.evaluate([
     <h3 class="section-title">What this is NOT a claim about</h3>
     <h4 class="section-h">Where the system genuinely doesn't deliver yet.</h4>
     <ul style="color: var(--ink-dim); line-height: 1.7; max-width: 760px;">
-      <li><b>Not a proof of safety.</b> 246 tests and 99 findings (96 closed, 3 deferred) are evidence of careful engineering, not certification of safe behavior under adversarial conditions. Cycle 9 H2/H11 deferrals are explicit about this.</li>
+      <li><b>Not a proof of safety.</b> 286 tests and 99 findings (96 closed, 3 deferred) are evidence of careful engineering, not certification of safe behavior under adversarial conditions. Cycle 9 H2/H11 deferrals are explicit about this.</li>
       <li><b>The LLM backend is mock by default.</b> Real Anthropic calls are gated behind <code class="inline">--backend anthropic</code> + an <code class="inline">ANTHROPIC_API_KEY</code> + cost ceilings + WAL-backed budget metering. No agent is currently improving itself at production scale on this codebase.</li>
       <li><b>"Self-improving" in Phase 0 means the infrastructure for self-improvement is working and tested.</b> Real learning happens via <code class="inline">scripts/burst.py</code> on demand. The longer-arc framing is in <a class="inline" href="https://github.com/jim4226/CSIS/blob/main/CSIS-architecture.html">CSIS-architecture.html</a> Appendix A.</li>
     </ul>

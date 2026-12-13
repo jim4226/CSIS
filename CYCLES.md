@@ -21,7 +21,7 @@ Each cycle: parallel red-team agents attack the previous cycle's fixes; findings
 
 **99 findings, 96 closed in code, 3 deferred** (E8 Pydantic frozen-dict; H2 closure-cell mutation; H11 POSIX unlink-during-lock — all with explicit Phase-1 plans). Test count grew to **213** across the nine cycles (52 after cycle 1 → 213 after cycle 9).
 
-The suite stands at **282 passing** (4 skipped) after the focused November 2026 review below. The two later additions — the distributional-grader stack and a cross-process event-log chain-integrity fix — are feature and bug work, not red-team cycles, so they don't appear in the table above.
+The suite stands at **286 tests** after the focused November 2026 review below (all pass on Linux; on Windows 4 POSIX-only tests skip, giving 282 passed, 4 skipped). The two later additions — the distributional-grader stack and a cross-process event-log chain-integrity fix — are feature and bug work, not red-team cycles, so they don't appear in the table above.
 
 ## What changed cycle by cycle
 

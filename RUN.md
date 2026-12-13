@@ -8,9 +8,10 @@ should run on macOS / Linux unchanged.
 ## TL;DR
 
 ```bash
-pip install pydantic pytest
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m pip install -e ".[dev]"
 
-# Run the test suite (246 passing, 4 skipped).
+# Run the test suite (286 tests; 4 POSIX-only tests skip on Windows).
 python -m pytest tests/ -v
 
 # Run a single 8-step loop iteration end-to-end (no API key needed).
@@ -67,7 +68,7 @@ csis/                       implementation (~7,200 LOC, 53 files)
   loop.py                   single-iteration demo entry point
   __main__.py               python -m csis runs one demo iteration
 
-tests/                      246 passing tests (25 files), one per major invariant
+tests/                      286 tests (27 files), one per major invariant
 
 scripts/
   demo_pr_scenario.py       5-scenario PR-maintenance walkthrough

@@ -7,9 +7,10 @@ CSIS is a Phase-0 prototype with strong test discipline and a public critique-fi
 ```bash
 git clone https://github.com/jim4226/CSIS
 cd CSIS
-pip install pydantic pytest
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m pip install -e ".[dev]"
 
-python -m pytest tests/ -v          # confirm 282 tests pass before changing anything
+python -m pytest tests/ -v          # confirm all 286 tests pass (4 POSIX-only ones skip on Windows)
 python -m csis.loop                  # one full iteration end-to-end (mock backend)
 ```
 

@@ -937,7 +937,7 @@
   <h1>The <span class="accent">architecture</span><br/>in six diagrams.</h1>
   <h2>CSIS is a coordinator-led multi-agent system designed for one purpose: lay down the safety substrate that lets an agent organism improve itself <em>continuously</em> without auto-promoting bad updates. Six structural commitments make that possible — each diagram below is one of them.</h2>
   <div class="meta-row">
-    <span class="meta-chip"><strong>246</strong> regression tests</span>
+    <span class="meta-chip"><strong>286</strong> regression tests</span>
     <span class="meta-chip"><strong>9</strong> critique cycles</span>
     <span class="meta-chip"><strong>99</strong> findings · 0 open</span>
     <span class="meta-chip"><strong>MIT</strong> licensed</span>
@@ -2107,7 +2107,7 @@
       </tr>
       <tr>
         <td class="adv">Regression test count + pass rate</td>
-        <td class="invariant">246 tests gate every commit. A regression means a critique-cycle finding got re-broken; the test that originally caught it now fails.</td>
+        <td class="invariant">286 tests gate every commit. A regression means a critique-cycle finding got re-broken; the test that originally caught it now fails.</td>
         <td class="layer"><code>python -m pytest tests/ -q</code> · CI</td>
         <td class="observed">Subclass attack · grader drift · cycle-9 H1+H4 fixes</td>
       </tr>
@@ -2174,7 +2174,7 @@
 <section>
   <div class="closer">
     <h4>From architecture to artifact</h4>
-    <p>Everything above is implemented and gated by 246 regression tests. The full cycle trail is at <a class="inline" href="https://github.com/jim4226/CSIS/blob/main/CYCLES.md">CYCLES.md</a>. The cycle-10 distributional graders are at <a class="inline" href="https://github.com/jim4226/CSIS/blob/main/brain/research/02-distributional-graders.md">brain/research/02-distributional-graders.md</a>. The live dashboard renders all of this against a running daemon — <a class="inline" href="dashboard-demo.html">simulated demo here</a>, real one at <code class="inline">python -m csis.ui</code>.</p>
+    <p>Everything above is implemented and gated by 286 regression tests. The full cycle trail is at <a class="inline" href="https://github.com/jim4226/CSIS/blob/main/CYCLES.md">CYCLES.md</a>. The cycle-10 distributional graders are at <a class="inline" href="https://github.com/jim4226/CSIS/blob/main/brain/research/02-distributional-graders.md">brain/research/02-distributional-graders.md</a>. The live dashboard renders all of this against a running daemon — <a class="inline" href="dashboard-demo.html">simulated demo here</a>, real one at <code class="inline">python -m csis.ui</code>.</p>
     <p>The original v0.2 spec this implementation derives from: <a class="inline" href="https://github.com/jim4226/CSIS/blob/main/CSIS-architecture.html">CSIS-architecture.html</a>.</p>
   </div>
 </section>
