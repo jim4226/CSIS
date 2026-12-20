@@ -1,6 +1,6 @@
 # CSIS roadmap
 
-Phase 0 is shipped: the substrate runs, the loop completes end-to-end, 9 cycles of red-team-self have closed 96 of 99 findings. What follows is the prioritized list of things this prototype cannot yet do — and roughly when each becomes worth attempting.
+The Phase 0 prototype runs end to end. The [nine-cycle review](CYCLES.md#the-numbers) records three deferred findings and explains the limits of the historical totals. The priorities below describe remaining work.
 
 ## Phase 1 milestones (in priority order)
 

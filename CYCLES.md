@@ -1,10 +1,22 @@
 # Nine cycles of red-team → fix → regression-test
 
-A self-improving system that doesn't audit itself is a vibes-driven research demo. This document is the audit log.
-
-Each cycle: parallel red-team agents attack the previous cycle's fixes; findings get triaged into `brain/critiques/NN-cycleN-redteam.md` with reproducible attacks + `file:line` evidence; fixes land in code with regression tests; results snapshotted in `brain/snapshots/`. Cycles 4-9 each found that the previous cycle's pivot was at the right concept but the wrong abstraction layer, and the next cycle moved it.
+AI agents reviewed the project’s design and implementation. This internal engineering record
+links [critiques](brain/critiques/) to [snapshots](brain/snapshots/) and regression tests.
 
 ## The numbers
+
+**The historical table reports 99 findings, 96 marked closed and 3 deferred.** The table tracks
+`Open` and `Deferred` separately. Zero open still leaves three deferred items on the Phase 0 record.
+The [cycle 6 report](brain/snapshots/08-cycle6-shipped.md) identifies E8. The
+[cycle 9 table and cumulative summary](brain/snapshots/11-cycle9-shipped.md) identify H2 and H11.
+These itemized records clarify the inconsistent snapshot titles. A proposal to close H11 in
+[PR #48](https://github.com/jim4226/CSIS/pull/48) falls outside the nine cycles counted here.
+
+**How to read the totals.** Cycles 3 and 4 both refer to [the C1–C11 review](brain/critiques/03-cycle3-redteam.md).
+The [cycle 4 snapshot](brain/snapshots/06-cycle4-shipped.md#stats) records 42 findings through that
+point, while the first four rows below sum to 53. The historical counts therefore cannot establish
+99 distinct findings. The cycle 9 table also records H6 as a documentation change and H10 as
+covered by H4. Counting 96 separate code fixes or regression tests would overstate the evidence.
 
 | Cycle | Findings | Critical | High | Medium | Low | Open | Deferred | Tests after |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -19,7 +31,8 @@ Each cycle: parallel red-team agents attack the previous cycle's fixes; findings
 | 9 fixes | 12 | 4 | 3 | 2 | 3 | 0 | 2 | **213** |
 | **Total** | **99** | **21** | **33** | **32** | **13** | **0** | **3** | — |
 
-**99 findings, 96 closed in code, 3 deferred** (E8 Pydantic frozen-dict; H2 closure-cell mutation; H11 POSIX unlink-during-lock — all with explicit Phase-1 plans). Test count grew to **213** across the nine cycles (52 after cycle 1 → 213 after cycle 9).
+The suite grew from [52 tests after cycle 1](brain/snapshots/02-cycle1-complete.md)
+to [213 after cycle 9](brain/snapshots/11-cycle9-shipped.md).
 
 The suite stands at **286 tests** after the focused November 2026 review below (all pass on Linux; on Windows 4 POSIX-only tests skip, giving 282 passed, 4 skipped). The two later additions — the distributional-grader stack and a cross-process event-log chain-integrity fix — are feature and bug work, not red-team cycles, so they don't appear in the table above.
 
@@ -59,9 +72,9 @@ Top-of-funnel for a cold reader: open `brain/BRAIN.html` in a browser. It is the
 
 ## What "9 cycles of self-critique" doesn't claim
 
-- This is not a proof of safety. The 213 tests and 99 findings from these nine cycles are *evidence* of careful engineering, not *certification* of safe behavior under adversarial conditions. The cycle 9 H2/H11 deferrals are explicit about this.
+- Passing the regression suite cannot certify safe behavior under adversarial conditions. H2 and H11 remain explicit limits of this review.
 - The LLM backend is mock by default. Real Anthropic calls are gated behind `--backend anthropic` + an `ANTHROPIC_API_KEY` + cost ceilings + WAL-backed budget metering. No agent is currently improving itself at production scale on this codebase.
-- "Self-improving" in Phase 0 means *the infrastructure for self-improvement is working and tested*. Real learning happens via `scripts/burst.py` on demand against the real Anthropic backend. The longer-arc framing is in [CSIS-architecture.html Appendix A](CSIS-architecture.html#appA).
+- Phase 0 tests infrastructure for self-improvement. Neither the scripted demo nor access to a live model demonstrates learning over time. See [CSIS-architecture.html Appendix A](CSIS-architecture.html#appA).
 
 ## Memory and evaluation boundary review (November 2026)
 

@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSIS — nine cycles of red-team → fix → regression-test</title>
-<meta name="description" content="The audit log of CSIS: nine cycles of red-team → fix → regression-test. 99 findings — 96 closed in code, 3 deferred, 0 open. Test count grew 92 → 213 across the nine cycles.">
+<meta name="description" content="Explore nine internal CSIS review cycles, their regression tests, three deferred findings and the limits of the historical counts.">
 <meta property="og:title" content="CSIS — nine cycles of self-critique">
-<meta property="og:description" content="The audit log: nine cycles of red-team → fix → regression-test. 99 findings, 0 open. The two structural patterns that kept reappearing.">
+<meta property="og:description" content="Nine internal review cycles, three deferred findings and the limits of the historical counts.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jim4226.github.io/CSIS/cycles.html">
+<meta property="og:image" content="https://jim4226.github.io/CSIS/preview.png">
+<meta property="og:image:alt" content="CSIS, a Python prototype for verifying changes to shared agent memory">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jim4226.github.io/CSIS/preview.png">
 <style>
   :root {
     --bg: #fbf4e7;
@@ -50,11 +54,12 @@
   .nav a:hover { color: var(--accent); }
 
   /* ---- hero ---- */
+  .table-scroll { overflow-x: auto; }
   .hero h1 {
     font-family: var(--sans); font-size: 56px; font-weight: 700;
     letter-spacing: -2px; line-height: 1.04; margin: 0 0 16px 0;
   }
-  .hero h1 .accent { color: var(--accent); }
+  .hero h1 .accent { color: var(--accent-deep); }
   .hero h2 {
     font-family: var(--serif); font-size: 23px; font-weight: 400; line-height: 1.45;
     margin: 0 0 28px 0; color: var(--ink-dim); max-width: 860px;
@@ -64,10 +69,10 @@
     font-family: var(--mono); font-size: 13px; padding: 6px 12px;
     border-radius: 5px; color: white; font-weight: 600;
   }
-  .badge.phase { background: var(--accent); }
-  .badge.tests { background: var(--good); }
-  .badge.cycles { background: var(--calm); }
-  .badge.findings { background: var(--good); }
+  .badge.phase { background: #a74628; }
+  .badge.tests { background: #4f683f; }
+  .badge.cycles { background: #406487; }
+  .badge.findings { background: #774720; }
 
   /* ---- section ---- */
   section { margin-bottom: 60px; }
@@ -138,9 +143,15 @@
   .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
   @media (max-width: 820px) {
     .cards { grid-template-columns: 1fr; }
-    .hero h1 { font-size: 40px; }
+    .hero h1 { font-size: clamp(34px, 10.25vw, 40px); }
+    .hero h2 { font-size: 19px; }
     .cycle { grid-template-columns: 48px 1fr; gap: 16px; }
     .container { padding: 32px 20px 64px; }
+    section, footer { overflow-wrap: anywhere; }
+    .nav { align-items: baseline; gap: 18px; margin-bottom: 28px; }
+    .nav div { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+    .nav a { margin-left: 0; }
+    .table-scroll { overflow-wrap: normal; }
   }
   .card {
     background: var(--bg-card); border: 1px solid var(--border);
@@ -204,21 +215,21 @@
   </nav>
 
   <header class="hero">
-    <h1>Nine cycles of <span class="accent">red-team → fix → regression-test</span></h1>
-    <h2>A self-improving system that doesn't audit itself is a vibes-driven research demo. This is the audit log — every cycle, parallel red-team agents attacked the previous cycle's fixes, the findings landed in code with regression tests, and the next cycle usually found the previous one had fixed the bug at the wrong abstraction layer.</h2>
+    <h1>Nine cycles of <span class="accent">internal review</span></h1>
+    <h2>AI agents reviewed the design and implementation of CSIS. The record tracks findings, changes and tests across nine cycles.</h2>
     <div class="badges">
       <span class="badge phase">9 cycles</span>
-      <span class="badge findings">99 findings · 0 open</span>
-      <span class="badge tests">92 → 213 tests</span>
-      <span class="badge cycles">4 architectural pivots</span>
+      <span class="badge findings">3 deferred findings</span>
+      <span class="badge tests">52 → 213 tests</span>
     </div>
   </header>
 
   <section id="numbers">
     <h3 class="section-title">The numbers</h3>
-    <h4 class="section-h">99 findings. 96 closed in code, 3 deferred, 0 open.</h4>
-    <p class="section-intro">Each cycle's critique lives at <code>brain/critiques/</code> with reproducible attacks and <code>file:line</code> evidence; each cycle's shipped state is snapshotted under <code>brain/snapshots/</code>. Test count grew <strong>92 → 213 (+121)</strong> across the nine cycles. The three deferrals — E8, H2, H11 — each carry an explicit Phase-1 plan.</p>
+    <h4 class="section-h">How to read the review log</h4>
+    <p class="section-intro">The review table records 99 findings, 96 marked closed and 3 deferred (E8, H2, H11). The Open column excludes deferrals. Cycles 3 and 4 refer to the same set of findings, so the distinct count is uncertain. <a class="inline" href="https://github.com/jim4226/CSIS/blob/main/CYCLES.md#the-numbers">How to read the totals →</a></p>
 
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Review counts by cycle">
     <table class="num-table">
       <thead>
         <tr>
@@ -239,6 +250,7 @@
         <tr class="total"><td>Total</td><td>99</td><td>21</td><td>33</td><td>32</td><td>13</td><td class="zero">0</td><td>3</td><td>—</td></tr>
       </tbody>
     </table>
+    </div>
     <p class="section-intro" style="margin-top:16px;font-size:14px;">Since the nine cycles, two further work items — the distributional-grader stack and a cross-process event-log chain-integrity fix — brought the suite to <strong>246 passing</strong> (4 skipped); the November 2026 memory and evaluation boundary review added 36 more, for <strong>286 tests</strong> in total. Those are feature and bug work, not red-team cycles, so they don't appear in the table above.</p>
   </section>
 
@@ -373,9 +385,9 @@
     <h4 class="section-h">How to follow it, and where it stops.</h4>
     <ul class="closing">
       <li><b>How to read it.</b> Each cycle's critique is under <code>brain/critiques/</code> with reproducible attacks; each cycle's shipped state is under <code>brain/snapshots/</code>. Cold-start entry point: open <code>brain/BRAIN.html</code> — the catalog, with clickable links to every cycle, plan, critique, snapshot, and source file.</li>
-      <li><b>Not a proof of safety.</b> 99 findings closed and a regression test per finding are <em>evidence</em> of careful engineering — not <em>certification</em> of safe behavior under adversarial conditions. The H2 / H11 deferrals are explicit about exactly that.</li>
+      <li><b>Limits of testing.</b> Regression tests cover specific cases. They cannot certify safe behavior under adversarial conditions. E8, H2 and H11 remain deferred in the nine-cycle record.</li>
       <li><b>The LLM backend is mock by default.</b> Real Anthropic calls are gated behind <code>--backend anthropic</code>, an <code>ANTHROPIC_API_KEY</code>, cost ceilings, and WAL-backed budget metering.</li>
-      <li><b>"Self-improving" in Phase 0</b> means the infrastructure for self-improvement is working and tested. Real learning happens via <code>scripts/burst.py</code> on demand against the real backend.</li>
+      <li><b>Learning over time.</b> The offline demo uses scripted responses. Demonstrating sustained improvement would require an independent evaluation.</li>
     </ul>
   </section>
 

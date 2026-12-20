@@ -2,36 +2,45 @@
 
 [![CI](https://github.com/jim4226/CSIS/actions/workflows/ci.yml/badge.svg)](https://github.com/jim4226/CSIS/actions/workflows/ci.yml)
 
-CSIS is a Phase-0 Python prototype of a long-running multi-agent system: a coordinator drives
-specialised roles (Researcher, Builder, Verifier, Librarian, Auditor) that share persistent memory,
-and a change only reaches that memory after it passes graders, a critic on a different model
-checkpoint, and a hash-checked promotion step. It runs fully offline on a mock LLM backend, so the
-whole loop, the demo and the test suite need no API key.
+**When should a software agent be allowed to change shared memory?** CSIS is a Python prototype
+that keeps proposed changes separate. A verifier checks the evidence, a critic challenges the
+proposal, and an auditor checks that the original memory is still current before promotion.
 
-The repo was built alongside nine cycles of red-team, fix and regression-test against itself:
-99 findings, 96 closed in code, 3 deferred. The full record is in **[CYCLES.md](CYCLES.md)**.
+**Offline demo.** The [script](scripts/demo_pr_scenario.py) supplies five mock pull requests,
+including test outcomes, performance data and critic replies. Expect one promotion and four rollbacks.
+This checks decision logic. It cannot establish model accuracy, autonomous learning or production safety.
 
-![The 8-layer CSIS stack, L0 substrate at the bottom to L7 safety envelope at the top, with L4 verification highlighted and L6 meta-improvement dimmed as a Phase-1 deferral](docs/diagrams/stack_labeled.png)
+**Evidence.** The [nine-cycle review log](CYCLES.md#the-numbers) reports 99 findings, 96 marked closed
+and **3 deferred** (E8, H2, H11). The “Open” column excludes deferred items and shows zero.
+Cycles 3 and 4 refer to the same review, so the number of distinct findings is uncertain.
+
+**Contributions.** Jaron Mohammed contributed the [architecture proposal](brain/snapshots/00-initial.md)
+and [validation of memory updates and evaluation inputs](https://github.com/jim4226/CSIS/pull/136).
+Claude [co-authored the prototype](https://github.com/jim4226/CSIS/commit/2db801a0f66646a5bf9b7bb989321b31b7df8597).
+AI agents conducted the internal reviews.
+
+[Simulated dashboard](https://jim4226.github.io/CSIS/dashboard-demo.html) · [Architecture](https://jim4226.github.io/CSIS/architecture.html) · [Tests](#tests) · [Limitations](#status) · [Citation and license](#citation-and-license)
 
 ## Quickstart
 
-Needs Python 3.10 or newer and git. No API key.
+Use Python 3.10+ and Git. Installation downloads [Pydantic and pytest](pyproject.toml).
+The demo and tests need no API key or external dataset. Use Bash or Zsh for the commands below.
 
 ```bash
 git clone https://github.com/jim4226/CSIS.git
 cd CSIS
 python3 -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-python -m pip install -e ".[dev]"    # pydantic + pytest
-
-python -m pytest tests/ -q           # 286 tests, about 10 s
-python -m csis.loop                  # one full 8-step iteration on the mock backend
-python scripts/demo_pr_scenario.py --clean   # 5-scenario PR-maintenance walkthrough
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+python scripts/demo_pr_scenario.py
+python -m pytest tests/ -q
 ```
 
-`csis.loop` prints one line ending in `-> promoted (promoted 1 entries, ...)`. The PR walkthrough
-runs five scripted patches through the loop; one should promote and four should roll back, each
-for a different reason. Its summary looks like this (paths shortened):
+In PowerShell, create the environment with `py -m venv .venv` and activate it with
+`.\.venv\Scripts\Activate.ps1`. Look for `all expectations met: True` in the demo output.
+
+<details>
+<summary>Expected decisions for each mock pull request</summary>
 
 ```
 [scenario 1/5] 1-clean-patch
@@ -49,12 +58,18 @@ chain integrity:  OK
 all expectations met: True
 ```
 
-Run state is written to `event_log/`, `memory_store/` and `brain/*.json*` inside the clone; all of
-it is git-ignored.
+</details>
+
+The demo writes local state under `event_log/`, `memory_store/` and `brain/`. To replay from a
+clean demo state, `python scripts/demo_pr_scenario.py --clean` deletes the demo event log and
+demo memory before running again.
 
 ### More things to run
 
 ```bash
+# One scripted iteration. Expect a promotion.
+python -m csis.loop
+
 # 24/7 daemon on the mock backend (Ctrl-C, or create a file named STOP, to halt).
 python -m csis.daemon --backend mock --rate-per-hour 60
 python -m csis.daemon --backend mock --max-iter 5 --sleep-s 0   # short finite run
@@ -83,15 +98,17 @@ of the operator interface are documented in **[RUN.md](RUN.md)**.
 python -m pytest tests/ -q
 ```
 
-The suite has 286 tests. On Linux (Python 3.13) all 286 pass in about 9 seconds. Four of them are
-POSIX-only and skip on Windows, where the suite reports 282 passed, 4 skipped (CYCLES.md).
-CI runs the suite on Ubuntu and Windows with Python 3.10 and 3.14
-([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+[CI for commit `b076beb`](https://github.com/jim4226/CSIS/actions/runs/49142251941)
+reported **286 passed on Ubuntu** and **282 passed, 4 skipped on Windows** with Python 3.14.
+The [workflow](.github/workflows/ci.yml) also tests Python 3.10 on both platforms.
 
-Every red-team finding that was closed has a regression test; the `tests/test_cycleN_*.py` files
-map to the cycles in [CYCLES.md](CYCLES.md).
+The [regression tests](tests/) cover many findings. Some share a fix, and some closures record
+documentation changes. The [cycle 9 table](brain/snapshots/11-cycle9-shipped.md) identifies
+which findings have individual tests.
 
 ## How it works
+
+![The 8-layer CSIS stack, L0 substrate at the bottom to L7 safety envelope at the top, with L4 verification highlighted and L6 meta-improvement dimmed as a Phase-1 deferral](docs/diagrams/stack_labeled.png)
 
 ```mermaid
 flowchart LR
@@ -196,9 +213,8 @@ L6 (meta-improvement) is deferred to Phase 1.
 
 ## Status
 
-Phase 0: runnable end to end. On the mock backend the loop exercises the full architecture but does
-no real learning; real learning needs the Anthropic backend, run on demand through
-`scripts/burst.py`.
+Phase 0 runs end to end with scripted replies. The optional Anthropic backend can supply model
+responses. Demonstrating improvement over time would require an independent evaluation.
 
 Known limits and deferrals (details in [brain/synthesis/01-validation.md](brain/synthesis/01-validation.md)
 and [CYCLES.md](CYCLES.md)):
@@ -219,6 +235,10 @@ and [CYCLES.md](CYCLES.md)):
 - [ROADMAP.md](ROADMAP.md) and [CONTRIBUTING.md](CONTRIBUTING.md)
 - Project site: [jim4226.github.io/CSIS](https://jim4226.github.io/CSIS/), with the [architecture](https://jim4226.github.io/CSIS/architecture.html) and [cycles](https://jim4226.github.io/CSIS/cycles.html) walkthroughs
 
-## License
+## Citation and license
 
-MIT; see [LICENSE](LICENSE). Questions and bug reports: [GitHub issues](https://github.com/jim4226/CSIS/issues).
+If you use CSIS, cite *CSIS (Continuous Self-Improving System)*, the CSIS contributors,
+[software repository](https://github.com/jim4226/CSIS), and the exact commit from
+`git rev-parse HEAD`. Include the backend and scenarios used.
+
+[MIT license](LICENSE) · [GitHub issues](https://github.com/jim4226/CSIS/issues)

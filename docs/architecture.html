@@ -8,6 +8,10 @@
 <meta property="og:title" content="CSIS · architecture in 6 diagrams">
 <meta property="og:description" content="The full architecture of CSIS in six diagrams — an interactive 3D stack, 3D renders, and flow diagrams — every load-bearing invariant visualized with design rationale.">
 <meta property="og:url" content="https://jim4226.github.io/CSIS/architecture.html">
+<meta property="og:image" content="https://jim4226.github.io/CSIS/preview.png">
+<meta property="og:image:alt" content="CSIS, a Python prototype for verifying changes to shared agent memory">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jim4226.github.io/CSIS/preview.png">
 <script type="importmap">
 {
   "imports": {
@@ -939,7 +943,7 @@
   <div class="meta-row">
     <span class="meta-chip"><strong>286</strong> regression tests</span>
     <span class="meta-chip"><strong>9</strong> critique cycles</span>
-    <span class="meta-chip"><strong>99</strong> findings · 0 open</span>
+    <span class="meta-chip"><strong>3</strong> deferred findings</span>
     <span class="meta-chip"><strong>MIT</strong> licensed</span>
   </div>
 </header>
@@ -2107,13 +2111,13 @@
       </tr>
       <tr>
         <td class="adv">Regression test count + pass rate</td>
-        <td class="invariant">286 tests gate every commit. A regression means a critique-cycle finding got re-broken; the test that originally caught it now fails.</td>
+        <td class="invariant">CI runs the test suite on pull requests and pushes to main. A failure flags behavior that needs investigation.</td>
         <td class="layer"><code>python -m pytest tests/ -q</code> · CI</td>
         <td class="observed">Subclass attack · grader drift · cycle-9 H1+H4 fixes</td>
       </tr>
       <tr>
         <td class="adv">Cycle audit trail</td>
-        <td class="invariant">Every finding (99 across nine cycles), every fix, every regression test. New findings get filed under <code>brain/critiques/</code>; closed ones get a row in <code>CYCLES.md</code>.</td>
+        <td class="invariant">The log summarizes nine internal reviews and identifies three deferred findings. Cycles 3 and 4 refer to the same critique.</td>
         <td class="layer"><a class="inline" href="https://github.com/jim4226/CSIS/blob/main/CYCLES.md">CYCLES.md</a> · <code>brain/critiques/</code></td>
         <td class="observed">New attack classes not yet in §0</td>
       </tr>

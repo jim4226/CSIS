@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CSIS — 9 cycles of self-critique against a self-improving agent system</title>
-<meta name="description" content="Coordinator-led multi-agent system built in public alongside 9 cycles of red-team → fix → regression-test. 286 tests, 99 findings, 0 open.">
-<meta property="og:title" content="CSIS — 9 cycles of self-critique against a self-improving agent system">
-<meta property="og:description" content="Coordinator-led multi-agent system built in public alongside 9 cycles of red-team → fix → regression-test. 286 tests, 99 findings, 0 open.">
+<title>CSIS · Testing how agents update shared memory</title>
+<meta name="description" content="A Python prototype for checking proposed changes to shared agent memory. Explore five scripted pull requests and nine review cycles with three deferred findings.">
+<meta property="og:title" content="CSIS · Testing how agents update shared memory">
+<meta property="og:description" content="A Python prototype for checking proposed changes to shared agent memory. Explore five scripted pull requests and nine review cycles with three deferred findings.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jim4226.github.io/CSIS/">
+<meta property="og:image" content="https://jim4226.github.io/CSIS/preview.png">
+<meta property="og:image:alt" content="CSIS, a Python prototype for verifying changes to shared agent memory">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jim4226.github.io/CSIS/preview.png">
 <style>
   :root {
     --bg: #fbf4e7;
@@ -70,6 +73,7 @@
   }
 
   /* ---- hero ---------------------------------------------------------- */
+  .table-scroll { overflow-x: auto; }
   .hero h1 {
     font-family: var(--sans);
     font-size: 64px;
@@ -78,7 +82,7 @@
     line-height: 1.0;
     margin: 0 0 16px 0;
   }
-  .hero h1 .accent { color: var(--accent); }
+  .hero h1 .accent { color: var(--accent-deep); }
   .hero h2 {
     font-family: var(--serif);
     font-size: 24px;
@@ -102,11 +106,11 @@
     color: white;
     font-weight: 600;
   }
-  .badge.phase    { background: var(--accent); }
-  .badge.tests    { background: var(--good); }
-  .badge.cycles   { background: var(--calm); }
-  .badge.findings { background: var(--good); }
-  .badge.license  { background: var(--gold); }
+  .badge.phase    { background: #a74628; }
+  .badge.tests    { background: #4f683f; }
+  .badge.cycles   { background: #406487; }
+  .badge.findings { background: #774720; }
+  .badge.license  { background: #76591d; }
   .ctas {
     display: flex;
     gap: 12px;
@@ -124,7 +128,7 @@
     transition: all 0.15s ease;
   }
   .cta.primary {
-    background: var(--accent);
+    background: #a74628;
     color: white;
   }
   .cta.primary:hover {
@@ -133,7 +137,7 @@
   }
   .cta.secondary {
     background: transparent;
-    color: var(--accent);
+    color: #9b4226;
   }
   .cta.secondary:hover {
     background: var(--bg-soft);
@@ -314,9 +318,14 @@
   }
   @media (max-width: 800px) {
     .patterns { grid-template-columns: 1fr; }
-    .hero h1 { font-size: 44px; }
+    .hero h1 { font-size: clamp(35px, 11vw, 44px); }
     .hero h2 { font-size: 19px; }
     .container { padding: 32px 20px 64px; }
+    section, footer { overflow-wrap: anywhere; }
+    .nav { align-items: baseline; gap: 18px; margin-bottom: 28px; }
+    .nav div { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+    .nav a { margin-left: 0; }
+    .table-scroll { overflow-wrap: normal; }
   }
   .pattern {
     background: var(--bg-card);
@@ -597,14 +606,14 @@
   </nav>
 
   <header class="hero">
-    <h1>9 cycles of <span class="accent">self-critique</span> against a self-improving agent system</h1>
-    <h2>Most agent-framework repos sell a vision. CSIS ships a paper trail of its own failures: parallel red-team agents attack each cycle's fixes, findings land in code with regression tests, and the next cycle usually finds the previous one fixed the bug at the wrong abstraction layer.</h2>
+    <h1>When should agents update <span class="accent">shared memory?</span></h1>
+    <h2>CSIS checks a proposal before it enters shared memory. Follow five scripted pull requests through verification and rollback, then explore what internal reviews found and what remains unresolved.</h2>
 
     <div class="badges">
       <span class="badge phase">phase 0 · runnable</span>
       <span class="badge tests">286 tests</span>
       <span class="badge cycles">9 critique cycles</span>
-      <span class="badge findings">99 findings · 0 open</span>
+      <span class="badge findings">3 deferred findings</span>
       <span class="badge license">MIT</span>
     </div>
 
@@ -612,16 +621,17 @@
       <a class="cta primary" href="https://github.com/jim4226/CSIS">View on GitHub →</a>
       <a class="cta secondary" href="cycles.html">Read the cycle trail →</a>
       <a class="cta primary" href="architecture.html">Architecture in 6 diagrams →</a>
-      <a class="cta secondary" href="dashboard-demo.html">Live dashboard demo →</a>
+      <a class="cta secondary" href="dashboard-demo.html">Simulated dashboard →</a>
       <a class="cta secondary" href="playground.html">Tripwire playground →</a>
     </div>
   </header>
 
   <section id="cycles">
     <h3 class="section-title">The numbers</h3>
-    <h4 class="section-h">99 findings across 9 cycles. 96 closed in code, 3 honestly deferred.</h4>
-    <p class="section-intro">Each cycle: parallel red-team agents attack the prior cycle's fixes, with <code class="inline">file:line</code> evidence and reproducible attack snippets. Fixes land in code with regression tests. Snapshots get written to <code class="inline">brain/</code> so the trail survives any contributor — human or AI — picking up cold.</p>
+    <h4 class="section-h">Nine internal reviews, three deferred findings</h4>
+    <p class="section-intro">The review table records 99 findings, 96 marked closed and 3 deferred (E8, H2, H11). The Open column excludes deferrals. Cycles 3 and 4 refer to the same set of findings, so the distinct count is uncertain. <a class="inline" href="https://github.com/jim4226/CSIS/blob/main/CYCLES.md#the-numbers">How to read the totals →</a></p>
 
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Review counts by cycle">
     <table class="cycle-table" id="cycle-table">
       <thead>
         <tr>
@@ -658,6 +668,7 @@
         <tr class="total"><td>Total</td><td class="right">99</td><td class="right">21</td><td class="right">33</td><td class="right">32</td><td class="right">13</td><td class="right open-zero">0</td><td class="right">3</td><td class="right">—</td></tr>
       </tbody>
     </table>
+    </div>
     <p class="hint">click any cycle for its summary, critical findings, and links to the full critique</p>
   </section>
 
@@ -775,7 +786,7 @@
       <div class="pattern">
         <div class="label">the gap</div>
         <h5>Rubric eval can't carry CIs, slices, or sample size</h5>
-        <p>A model with mean Dice 0.89 could be 0.89 ± 0.02 (excellent) or 0.89 ± 0.18 (one in three cases is dangerous). A rubric grader doesn't surface that. A global mean of 0.89 can hide a 0.71 on the pancreas — clinically lethal. A boolean grader can't see the slice.</p>
+        <p>An average Dice score of 0.89 could hide a score of 0.71 for one organ. These illustrative scores show why it helps to report uncertainty and subgroup results. They cannot establish clinical risk.</p>
       </div>
       <div class="pattern">
         <div class="label">the fix</div>
@@ -784,7 +795,7 @@
       </div>
     </div>
 
-<pre class="shell"><span class="comment"># Per-case Dice with per-organ slice breakdown</span>
+<pre class="shell"><span class="comment"># Illustrative values only · per-case Dice by organ</span>
 <span class="kw">from</span> csis.verification.distributional_graders <span class="kw">import</span> DiceGrader, Sample
 
 grader = DiceGrader(threshold=0.85, n_bootstrap=1000)
@@ -813,7 +824,10 @@ result = grader.evaluate([
 <pre class="shell"><span class="comment"># Get the code</span>
 <span class="cmd">git clone</span> https://github.com/jim4226/CSIS
 <span class="cmd">cd</span> CSIS
-<span class="cmd">pip install</span> pydantic pytest
+<span class="comment"># Python 3.10+ and Bash or Zsh</span>
+<span class="cmd">python3 -m venv</span> .venv
+<span class="cmd">source</span> .venv/bin/activate
+<span class="cmd">python -m pip install</span> -e ".[dev]"
 
 <span class="comment"># Run the test suite (286 tests; 4 POSIX-only skip on Windows)</span>
 <span class="cmd">python -m pytest</span> tests/ -v
@@ -821,8 +835,8 @@ result = grader.evaluate([
 <span class="comment"># One full 8-step iteration end-to-end, mock backend</span>
 <span class="cmd">python -m</span> csis.loop
 
-<span class="comment"># Walk through the 5-scenario PR-maintenance benchmark</span>
-<span class="cmd">python</span> scripts/demo_pr_scenario.py --clean
+<span class="comment"># Five scripted pull requests · expect 1 promotion and 4 rollbacks</span>
+<span class="cmd">python</span> scripts/demo_pr_scenario.py
 
 <span class="comment"># Run the 24/7 daemon (foreground; Ctrl-C to stop)</span>
 <span class="cmd">python -m</span> csis.daemon --backend mock --rate-per-hour 60</pre>
@@ -831,6 +845,7 @@ result = grader.evaluate([
   <section id="safety">
     <h3 class="section-title">Load-bearing safety properties</h3>
     <h4 class="section-h">Each property is enforced as code and gated by a regression test.</h4>
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Selected system checks">
     <table class="safety">
       <thead>
         <tr><th>Property</th><th>Implementation</th></tr>
@@ -848,6 +863,7 @@ result = grader.evaluate([
         <tr><td>Lost-spend-under-lock-contention</td><td><code>record()</code> appends to WAL on LockUnavailable; next successful <code>record()</code> drains it</td></tr>
       </tbody>
     </table>
+    </div>
     <p style="margin-top: 24px; color: var(--ink-dim); font-size: 15px;">Cycle 9 also produced two <em>honest deferrals</em>: H2 (closure-cell mutation defeats any pure-Python in-process guard) and H11 (POSIX unlink-during-lock race, unverified on Windows). Both require process-level isolation to close, planned for Phase 1. <a class="inline" href="https://github.com/jim4226/CSIS/blob/main/CYCLES.md">Full cycle trail →</a></p>
   </section>
 
@@ -855,9 +871,9 @@ result = grader.evaluate([
     <h3 class="section-title">What this is NOT a claim about</h3>
     <h4 class="section-h">Where the system genuinely doesn't deliver yet.</h4>
     <ul style="color: var(--ink-dim); line-height: 1.7; max-width: 760px;">
-      <li><b>Not a proof of safety.</b> 286 tests and 99 findings (96 closed, 3 deferred) are evidence of careful engineering, not certification of safe behavior under adversarial conditions. Cycle 9 H2/H11 deferrals are explicit about this.</li>
+      <li><b>Limits of testing.</b> Regression tests cover specific cases. They cannot certify safe behavior under adversarial conditions. E8, H2 and H11 remain deferred in the nine-cycle record.</li>
       <li><b>The LLM backend is mock by default.</b> Real Anthropic calls are gated behind <code class="inline">--backend anthropic</code> + an <code class="inline">ANTHROPIC_API_KEY</code> + cost ceilings + WAL-backed budget metering. No agent is currently improving itself at production scale on this codebase.</li>
-      <li><b>"Self-improving" in Phase 0 means the infrastructure for self-improvement is working and tested.</b> Real learning happens via <code class="inline">scripts/burst.py</code> on demand. The longer-arc framing is in <a class="inline" href="https://github.com/jim4226/CSIS/blob/main/CSIS-architecture.html">CSIS-architecture.html</a> Appendix A.</li>
+      <li><b>Learning over time.</b> The offline demo uses scripted responses. Demonstrating sustained improvement would require an independent evaluation.</li>
     </ul>
   </section>
 
