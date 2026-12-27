@@ -10,6 +10,11 @@ proposal, and an auditor checks that the original memory is still current before
 including test outcomes, performance data and critic replies. Expect one promotion and four rollbacks.
 This checks decision logic. It cannot establish model accuracy, autonomous learning or production safety.
 
+**Can a passing test hide a bug?** Five functions agree that 20 items fit in two batches of ten.
+One still assigns a batch to an empty order. In a [14-case comparison](docs/pr-evidence.md),
+the default verifier accepted seven cases that should fail. Checking the evidence caught four.
+Running the functions on 1,300 inputs caught the other three.
+
 **Evidence.** The [nine-cycle review log](CYCLES.md#the-numbers) reports 99 findings, 96 marked closed
 and **3 deferred** (E8, H2, H11). The “Open” column excludes deferred items and shows zero.
 Cycles 3 and 4 refer to the same review, so the number of distinct findings is uncertain.
@@ -73,6 +78,18 @@ all expectations met: True
 Without `--report-dir`, the demo writes local state under `event_log/`, `memory_store/` and `brain/`. To replay from a
 clean demo state, `python scripts/demo_pr_scenario.py --clean` deletes the demo event log and
 demo memory before running again.
+
+### Compare three ways to verify a claim
+
+```bash
+python -m scripts.benchmark_pr_evidence
+python -m scripts.benchmark_pr_evidence --json
+```
+
+The [comparison](scripts/benchmark_pr_evidence.py) uses the same candidates and scripted critic
+for every policy. It runs only the five built-in functions, writes no memory and accepts no
+external code. The [stricter evidence checks](csis/verification/pr_evidence.py) are opt-in.
+See [individual errors, assumptions and sources](docs/pr-evidence.md).
 
 ### More things to run
 
