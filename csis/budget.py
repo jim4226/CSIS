@@ -36,6 +36,22 @@ from pathlib import Path
 from csis.substrate.file_lock import LockUnavailable, file_lock as _file_lock  # noqa: F401
 
 
+def _retry_sharing_error(operation):
+    """Retry a single filesystem operation while the caller holds its lock.
+
+    A Windows indexer or sync client can still have a handle open after
+    our own handles close. Never replay the accounting transaction.
+    """
+    for delay in (0.01, 0.02, 0.04, 0.08, 0.16):
+        try:
+            return operation()
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            time.sleep(delay)
+    return operation()
+
+
 # Same default price table as scripts/burst.py. Keep in sync.
 _PRICE_PER_1K = {
     "claude-opus-4-7": {"in": 0.015, "out": 0.075},
@@ -178,10 +194,14 @@ class BudgetTracker:
         return self.max_cost_per_day_usd is not None or self.max_cost_per_call_usd is not None
 
     def _load(self) -> None:
-        if not self.path.exists():
-            return
         try:
-            raw = json.loads(self.path.read_text(encoding="utf-8"))
+            text = _retry_sharing_error(lambda: self.path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return
+        # A read error is not evidence of corruption. Preserve the ledger
+        # and propagate it instead of starting from a zero balance.
+        try:
+            raw = json.loads(text)
             days = [DayBudget(**d) for d in raw.get("days", [])]
             pending = [PendingReservation(**p) for p in raw.get("pending", [])]
             self._state = BudgetState(days=days, pending=pending)
@@ -204,7 +224,7 @@ class BudgetTracker:
                     "days": [asdict(d) for d in self._state.days],
                     "pending": [asdict(p) for p in self._state.pending],
                 }, f, indent=2)
-            os.replace(tmp_path, self.path)
+            _retry_sharing_error(lambda: os.replace(tmp_path, self.path))
         except Exception:
             try:
                 os.unlink(tmp_path)
