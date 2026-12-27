@@ -27,17 +27,27 @@ Use Python 3.10+ and Git. Installation downloads [Pydantic and pytest](pyproject
 The demo and tests need no API key or external dataset. Use Bash or Zsh for the commands below.
 
 ```bash
-git clone https://github.com/jim4226/CSIS.git
+git clone -b feat/replayable-decision-report https://github.com/jim4226/CSIS.git
 cd CSIS
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[dev]"
-python scripts/demo_pr_scenario.py
+python scripts/demo_pr_scenario.py --report-dir demo-report
 python -m pytest tests/ -q
 ```
 
 In PowerShell, create the environment with `py -m venv .venv` and activate it with
 `.\.venv\Scripts\Activate.ps1`. Look for `all expectations met: True` in the demo output.
+
+Open `demo-report/decisions.html` offline, then expand any proposal to inspect its graders,
+critic objections and event numbers. [See the JSON from a clean run](docs/pr-decisions.json).
+The command exits with a failure if it promotes the wrong proposal, rolls one back for the
+wrong reason or stores the wrong entries. One accepted patch out of five can still be wrong.
+
+Use a new folder each time. `--report-dir` keeps the event log, budget and memory in that
+folder and refuses to reuse an existing directory. Only the decision summary is needed to
+compare runs. The [regression tests](tests/test_pr_report.py) replay the example and swap the
+identities of accepted and rejected patches to check that the verdict changes.
 
 <details>
 <summary>Expected decisions for each mock pull request</summary>
@@ -60,7 +70,7 @@ all expectations met: True
 
 </details>
 
-The demo writes local state under `event_log/`, `memory_store/` and `brain/`. To replay from a
+Without `--report-dir`, the demo writes local state under `event_log/`, `memory_store/` and `brain/`. To replay from a
 clean demo state, `python scripts/demo_pr_scenario.py --clean` deletes the demo event log and
 demo memory before running again.
 

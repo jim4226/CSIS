@@ -64,3 +64,6 @@ brain/*.calls.jsonl
 # Local-only diagram preview harness + its screenshot scratch files
 docs/_preview.html
 docs/diagrams/_shot*.png
+
+# Isolated local example, including event logs and memory
+/demo-report/
