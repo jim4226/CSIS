@@ -6,6 +6,8 @@
 that keeps proposed changes separate. A verifier checks the evidence, a critic challenges the
 proposal, and an auditor checks that the original memory is still current before promotion.
 
+[Replay the five proposals in your browser](https://jim4226.github.io/jim4226/csis/)
+
 **Offline demo.** The [script](scripts/demo_pr_scenario.py) supplies five mock pull requests,
 including test outcomes, performance data and critic replies. Expect one promotion and four rollbacks.
 This checks decision logic. It cannot establish model accuracy, autonomous learning or production safety.
@@ -14,6 +16,11 @@ This checks decision logic. It cannot establish model accuracy, autonomous learn
 One still assigns a batch to an empty order. In a [14-case comparison](docs/pr-evidence.md),
 the default verifier accepted seven cases that should fail. Checking the evidence caught four.
 Running the functions on 1,300 inputs caught the other three.
+
+**Does the choice of inputs matter?** In a [follow-up experiment](docs/batch-boundaries.md),
+a floating-point implementation and a 16-bit counter each passed two grids of 1,300
+small examples. The same budget spent near numeric boundaries exposed 26 errors in
+the first and 697 in the second.
 
 **Evidence.** The [nine-cycle review log](CYCLES.md#the-numbers) reports 99 findings, 96 marked closed
 and **3 deferred** (E8, H2, H11). The “Open” column excludes deferred items and shows zero.
@@ -32,7 +39,7 @@ Use Python 3.10+ and Git. Installation downloads [Pydantic and pytest](pyproject
 The demo and tests need no API key or external dataset. Use Bash or Zsh for the commands below.
 
 ```bash
-git clone -b feat/replayable-decision-report https://github.com/jim4226/CSIS.git
+git clone -b feat/batch-boundary-audit https://github.com/jim4226/CSIS.git
 cd CSIS
 python3 -m venv .venv
 source .venv/bin/activate
